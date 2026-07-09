@@ -88,7 +88,6 @@ func CreateBooking(c *gin.Context) {
 	err = tx.QueryRow(
 		insertBookingQuery,
 		req.FirstName,
-		req.LastName,
 		req.Email,
 		req.EventID,
 		req.NumberOfTickets,
@@ -139,12 +138,27 @@ func CreateBooking(c *gin.Context) {
 }
 
 func GetBookings(c *gin.Context) {
-	var bookings []models.Booking
+	type BookingWithUser struct {
+		models.Booking
+		UserFullName string `db:"user_full_name"`
+		UserEmail     string `db:"user_email"`
+	}
+
+	var bookings []BookingWithUser
 
 	query := `
-		SELECT id, first_name, last_name, email, event_id, number_of_tickets, total_amount, booking_status, booked_at
-		FROM bookings
-		ORDER BY id
+		SELECT
+			b.id,
+			b.event_id,
+			b.number_of_tickets,
+			b.total_amount,
+			b.booking_status,
+			b.booked_at,
+			u.full_name AS user_full_name,
+			u.email AS user_email
+		FROM bookings b
+		LEFT JOIN users u ON b.user_id = u.id
+		ORDER BY b.id
 	`
 	err := config.DB.Select(&bookings, query)
 
@@ -169,9 +183,23 @@ func GetBooking(c *gin.Context) {
 
 	var booking models.Booking
 	query := `
-		SELECT id, first_name, last_name, email, event_id, number_of_tickets, total_amount, booking_status, booked_at
-		FROM bookings
-		WHERE id = $1
+		SELECT
+			b.id,
+			b.first_name,
+			b.last_name,
+			b.email,
+			b.event_id,
+			b.number_of_tickets,
+			b.total_amount,
+			b.booking_status,
+			b.booked_at,
+			u.id AS user_id,
+			u.first_name AS user_first_name,
+			u.last_name AS user_last_name,
+			u.email AS user_email
+		FROM bookings b
+		LEFT JOIN users u ON b.email = u.email
+		WHERE b.id = $1
 	`
 	err = config.DB.Get(&booking, query, id)
 	if err != nil {
