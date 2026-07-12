@@ -3,7 +3,6 @@ package handlers
 import (
 	"net/http"
 	"strconv"
-
 	"ticketing-api/config"
 	"ticketing-api/models"
 

@@ -3,8 +3,8 @@ package main
 import (
 	"ticketing-api/config"
 	"ticketing-api/handlers"
+
 	"github.com/gin-gonic/gin"
-	
 )
 
 func main() {
@@ -16,13 +16,13 @@ func main() {
 	{
 		api.GET("/events", handlers.GetEvents)
 		api.GET("/events/:id", handlers.GetEvent)
-
 		api.POST("/bookings", handlers.CreateBooking)
 		api.GET("/bookings", handlers.GetBookings)
 		api.GET("/bookings/:id", handlers.GetBooking)
-		api.GET("/tickects/:id", handlers.GetBooking)
+
+		api.GET("/tickets/:id", handlers.GetBooking)
+
 	}
 
 	router.Run(":8080")
 }
-

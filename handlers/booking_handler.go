@@ -141,7 +141,7 @@ func GetBookings(c *gin.Context) {
 	type BookingWithUser struct {
 		models.Booking
 		UserFullName string `db:"user_full_name"`
-		UserEmail     string `db:"user_email"`
+		UserEmail    string `db:"user_email"`
 	}
 
 	var bookings []BookingWithUser
@@ -177,7 +177,7 @@ func GetBooking(c *gin.Context) {
 	idParam := c.Param("id")
 	id, err := strconv.Atoi(idParam)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid booking ID"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid booking ID" + err.Error()})
 		return
 	}
 
@@ -185,25 +185,19 @@ func GetBooking(c *gin.Context) {
 	query := `
 		SELECT
 			b.id,
-			b.first_name,
-			b.last_name,
-			b.email,
+			u.full_name,
 			b.event_id,
 			b.number_of_tickets,
 			b.total_amount,
 			b.booking_status,
-			b.booked_at,
-			u.id AS user_id,
-			u.first_name AS user_first_name,
-			u.last_name AS user_last_name,
-			u.email AS user_email
+			b.booked_at
 		FROM bookings b
-		LEFT JOIN users u ON b.email = u.email
+		LEFT JOIN users u ON b.user_id = u.id
 		WHERE b.id = $1
 	`
 	err = config.DB.Get(&booking, query, id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Booking not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Booking not found " + err.Error()})
 		return
 	}
 
