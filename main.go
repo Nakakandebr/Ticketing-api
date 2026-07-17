@@ -19,10 +19,12 @@ func main() {
 		api.POST("/bookings", handlers.CreateBooking)
 		api.GET("/bookings", handlers.GetBookings)
 		api.GET("/bookings/:id", handlers.GetBooking)
-
 		api.GET("/tickets/:id", handlers.GetBooking)
-
+	    api.POST("users/", handlers.CreateUser)
+	    api.GET("users/", handlers.GetEvents)
+	    api.GET("users/:id", handlers.GetUserByID)
+	    api.PUT("users/:id", handlers.UpdateUser)
+	    api.DELETE("users/:id", handlers.DeleteUser)
 	}
-
 	router.Run(":8080")
 }
